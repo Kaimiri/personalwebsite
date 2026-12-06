@@ -1,0 +1,52 @@
+baseURL = 'http://jamesandugne.com/'
+locale = 'en'
+title = 'James & Ugne'
+theme = 'blank-magazine'
+defaultContentLanguage = "en"
+
+[caches]
+  [caches.images]
+    dir = ':cacheDir/images'
+
+[params]
+author = "James & Ugne Sutherland"
+authorBio = "We write to reveal the love of God."
+authorAvatar = "mountain_top_james_and_ugne_cropped.jpeg"
+email = "bonjour@jamesandugne.com"
+instagram = "https://instagram.com/jamesandugne"
+
+[pagination]
+  pagerSize = 9
+
+[taxonomies]
+  tag = "tags"
+  category = "categories"
+
+[menu]
+[[menu.main]]
+name = "Home"
+url = "/"
+weight = 1
+[[menu.main]]
+name = "Posts"
+url = "/posts/"
+weight = 2
+[[menu.main]]
+name = "Categories"
+url = "/categories/"
+weight = 3
+[[menu.main]]
+name = "Gallery"
+url = "/gallery/"
+weight = 4
+[[menu.main]]
+name = "Tags"
+url = "/tags/"
+weight = 5
+[[menu.main]]
+name = "About"
+url = "/about/"
+weight = 6
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
