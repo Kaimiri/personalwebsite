@@ -2,9 +2,9 @@
 date = '2026-10-10'
 draft = false
 title = 'The fire of God'
-cover = "fire-of-God-cover.jpg"
+cover = "fire-of-god-cover.jpg"
 featured = true
-folder = "fire-of-God"
+folder = "fire-of-god"
 tags = ["fire", "love"]
 categories = ["encounter"]
 +++
