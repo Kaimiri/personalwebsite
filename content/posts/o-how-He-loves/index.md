@@ -8,4 +8,4 @@ folder = "o-how-He-loves"
 tags = ["goodness", "love"]
 categories = ["reflection"]
 +++
-Hello! This is our first post! What a wonderful thing to have this working now. I love my wife hehehehe so pretty and adorable. Does she have any idea?
+Hello! This is our first post! What a wonderful thing to have this working now.
