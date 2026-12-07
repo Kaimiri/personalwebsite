@@ -8,5 +8,10 @@ tags = ["wife","beautiful", "love"]
 categories = ["our life"]
 +++
 Hello
-![My beautiful wife making a funny face.](03.jpg "I love my wife.")
-# My gorgeous
+
+[//]: # (This top one has a caption, the other one does not)
+![My beautiful wife making a funny face.](03.jpg "I love my wife.") 
+![a turkey leg](turkeyleg.jpeg)
+
+if a file has 'featured' in the name, it will use eager loading
+

@@ -20,7 +20,11 @@
       <a href="{{ .Permalink }}" class="post-list-item">
         {{ if .Params.cover }}
         <div class="post-list-cover">
-          <img src="/posts/{{ .Params.folder }}/{{ .Params.cover }}" alt="{{ .Title }}" loading="lazy">
+          {{ with .Resources.GetMatch "cover*" }}
+          {{ with .Resize "800x webp" }}
+          <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ .Title }}" loading="lazy">
+          {{ end }}
+          {{ end }}
         </div>
         {{ end }}
         <div class="post-list-content">

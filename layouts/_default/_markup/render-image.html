@@ -1,62 +1,65 @@
-{{- $image_sizes := slice "420" "789" "1019" "1430" "2048" -}}
-{{- $image_quality := "Lanczos" -}}
-{{- $alt := .Text -}}
-{{- $label := .Text -}}
+{{- $sizes := slice 420 789 1019 1430 2048 -}}
+{{- $filter := "Lanczos" -}}
+{{- $fallbackWidth := 789 -}}
+
 {{- $caption := "" -}}
-{{- if ne .Title "" -}}
-{{- $caption = .Title | $.Page.RenderString -}}
-{{- $label = $caption -}}
+{{- with .Title -}}
+{{- $caption = . | $.Page.RenderString -}}
 {{- end -}}
+
 {{- $image := .Page.Resources.GetMatch .Destination -}}
-{{- if and (not $image) .Page.File -}}
-{{- $image = resources.Get (path.Join .Page.File.Dir .Destination) -}}
+{{- if not $image -}}
+{{- $image = resources.Get .Destination -}}
+{{- end -}}
+
+{{- if not $image -}}
+{{- if strings.HasPrefix .Destination "http" -}}
+<img src="{{ .Destination }}" alt="{{ .Text }}" loading="lazy" decoding="async">
 {{- else -}}
-{{- $image := resources.Get $image -}}
+{{- warnf "render-image: %q not found on page %s" .Destination .Page.RelPermalink -}}
 {{- end -}}
-{{- with $image -}}
-{{- $image_width := $image.Width -}}
-{{- $image_height := $image.Height -}}
-{{- if strings.Contains $image "_2x" -}}
-{{- $image_width = math.Floor (math.Div $image_width 2) -}}
-{{- $image_height = math.Floor (math.Div $image_height 2) -}}
-{{- end -}}
-{{- $fallback_image := ($image.Resize (print "789x jpg " $image_quality)) -}}
-<figure role="figure" aria-label="{{- $label | plainify -}}">
-    <img
-            alt="{{- $caption | markdownify | plainify -}}"
-            title="{{- $label | plainify -}}"
-            width="{{- $image_width -}}"
-            height="{{- $image_height -}}"
-            {{- if (or (strings.HasSuffix $image ".gif") (strings.HasSuffix $image ".svg")) -}}
-    src="{{- $image.RelPermalink -}}"
+{{- else -}}
+{{- $name := lower $image.Name -}}
+{{- $eager := strings.Contains $name "featured" -}}
+<figure>
+    {{- if or (strings.HasSuffix $name ".gif") (strings.HasSuffix $name ".svg") -}}
+    <img src="{{ $image.RelPermalink }}" alt="{{ .Text }}" loading="lazy" decoding="async">
     {{- else -}}
-    srcset="
-    {{- if le $image.Width (index $image_sizes 0) }}
-    {{- with $image.Resize (print $image.Width "x webp " $image_quality) -}}
-    {{- print .RelPermalink " " .Width "w, " -}}
+    {{- $w := $image.Width -}}
+    {{- $h := $image.Height -}}
+    {{- if strings.Contains $name "_2x" -}}
+    {{- $w = div $w 2 -}}
+    {{- $h = div $h 2 -}}
+    {{- end -}}
+
+    {{- $fbw := $fallbackWidth -}}
+    {{- if lt $image.Width $fbw }}{{ $fbw = $image.Width }}{{ end -}}
+    {{- $fallback := $image.Resize (printf "%dx jpg %s" $fbw $filter) -}}
+
+    {{- $set := slice -}}
+    {{- if lt $image.Width (index $sizes 0) -}}
+    {{- with $image.Resize (printf "%dx webp %s" $image.Width $filter) -}}
+    {{- $set = $set | append (printf "%s %dw" .RelPermalink .Width) -}}
     {{- end -}}
     {{- end -}}
-    {{- with $image_sizes -}}
-    {{- range $index, $size := . -}}
+    {{- range $size := $sizes -}}
     {{- if ge $image.Width $size -}}
-    {{- with $image.Resize (print $size "x webp " $image_quality) -}}
-    {{- print .RelPermalink " " $size "w, " -}}
+    {{- with $image.Resize (printf "%dx webp %s" $size $filter) -}}
+    {{- $set = $set | append (printf "%s %dw" .RelPermalink .Width) -}}
     {{- end -}}
     {{- end -}}
     {{- end -}}
-    {{- end -}}"
+
+    <img
+            src="{{ $fallback.RelPermalink }}"
+            srcset="{{ delimit $set ", " }}"
     sizes="(min-width: 800px) 50vw, 100vw"
-    src="{{- $fallback_image.RelPermalink -}}"
+    alt="{{ .Text }}"
+    width="{{ $w }}" height="{{ $h }}"
+    {{ if $eager }}loading="eager" decoding="sync"{{ else }}loading="lazy" decoding="async"{{ end }}>
     {{- end -}}
-    {{- if strings.Contains $image "featured" -}}
-    loading="eager"
-    decoding="sync"
-    {{- else -}}
-    decoding="async"
-    loading="lazy"
-    {{- end -}}
-    />
-    </a>
-    <figcaption>{{- $caption -}}</figcaption>
+    {{- with $caption }}
+    <figcaption>{{ . }}</figcaption>
+    {{- end }}
 </figure>
 {{- end -}}
