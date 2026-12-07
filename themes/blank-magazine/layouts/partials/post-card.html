@@ -1,7 +1,8 @@
-<article class="post-card{{ if .Params.cover }} has-cover{{ end }}">
-  {{ if .Params.cover }}
-  <a href="{{ .Permalink }}" class="post-card-cover">
-    <img src="posts/{{ .Params.folder }}/{{ .Params.cover }}" alt="{{ .Title }}" loading="lazy">
+{{ $cover := partial "get-cover.html" . }}
+<article class="post-card{{ if $cover }} has-cover{{ end }}">
+  {{ with $cover }}
+  <a href="{{ $.Permalink }}" class="post-card-cover">
+    {{ partial "responsive-image.html" (dict "image" . "alt" $.Title "sizes" "(min-width: 800px) 33vw, 100vw") }}
   </a>
   {{ end }}
   <div class="post-card-body">

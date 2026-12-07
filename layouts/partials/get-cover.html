@@ -1,0 +1,8 @@
+{{- $cover := "" -}}
+{{- with .Params.cover -}}
+    {{- $cover = $.Resources.Get . -}}
+{{- end -}}
+{{- if not $cover -}}
+    {{- $cover = .Resources.GetMatch "*cover*" -}}
+{{- end -}}
+{{- return $cover -}}

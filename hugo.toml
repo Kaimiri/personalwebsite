@@ -48,5 +48,9 @@ name = "About"
 url = "/about/"
 weight = 6
 
+[[cascade]]
+build:
+  publishResources: false
+
 [outputs]
   home = ["HTML", "RSS", "JSON"]

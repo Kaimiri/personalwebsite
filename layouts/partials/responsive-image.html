@@ -1,0 +1,36 @@
+{{- $alt := .alt | default "" -}}
+{{- $sizes := .sizes | default "(min-width: 800px) 50vw, 100vw" -}}
+{{- $eager := .eager | default false -}}
+{{- $widths := slice 420 789 1019 1430 2048 -}}
+
+{{- with .image -}}
+  {{- $img := . -}}
+  {{- if in (slice "image/gif" "image/svg+xml") $img.MediaType.Type -}}
+    <img src="{{ $img.RelPermalink }}" alt="{{ $alt }}" loading="lazy" decoding="async">
+  {{- else -}}
+    {{- $fbWidth := 789 -}}
+    {{- if lt $img.Width $fbWidth }}{{ $fbWidth = $img.Width }}{{ end -}}
+    {{- $fallback := $img.Resize (printf "%dx jpg q80" $fbWidth) -}}
+
+    {{- $set := slice -}}
+    {{- range $widths -}}
+        {{- if le . $img.Width -}}
+            {{- with $img.Resize (printf "%dx webp q80" .) -}}
+                {{- $set = $set | append (printf "%s %dw" .RelPermalink .Width) -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if not $set -}}
+        {{- with $img.Resize (printf "%dx webp q80" $img.Width) -}}
+            {{- $set = $set | append (printf "%s %dw" .RelPermalink .Width) -}}
+        {{- end -}}
+    {{- end -}}
+
+      <img src="{{ $fallback.RelPermalink }}"
+        srcset="{{ delimit $set ", " }}"
+        sizes="{{ $sizes }}"
+        alt="{{ $alt }}"
+        width="{{ $img.Width }}" height="{{ $img.Height }}"
+        {{ if $eager }}loading="eager" fetchpriority="high" decoding="sync"{{ else }}loading="lazy" decoding="async"{{ end }}>
+    {{- end -}}
+{{- end -}}

@@ -1,65 +1,15 @@
-{{- $sizes := slice 420 789 1019 1430 2048 -}}
-{{- $filter := "Lanczos" -}}
-{{- $fallbackWidth := 789 -}}
-
-{{- $caption := "" -}}
-{{- with .Title -}}
-{{- $caption = . | $.Page.RenderString -}}
-{{- end -}}
-
 {{- $image := .Page.Resources.GetMatch .Destination -}}
-{{- if not $image -}}
-{{- $image = resources.Get .Destination -}}
-{{- end -}}
+{{- if not $image }}{{ $image = resources.Get .Destination }}{{ end -}}
 
-{{- if not $image -}}
-{{- if strings.HasPrefix .Destination "http" -}}
-<img src="{{ .Destination }}" alt="{{ .Text }}" loading="lazy" decoding="async">
-{{- else -}}
-{{- warnf "render-image: %q not found on page %s" .Destination .Page.RelPermalink -}}
-{{- end -}}
-{{- else -}}
-{{- $name := lower $image.Name -}}
-{{- $eager := strings.Contains $name "featured" -}}
+{{- if $image -}}
 <figure>
-    {{- if or (strings.HasSuffix $name ".gif") (strings.HasSuffix $name ".svg") -}}
-    <img src="{{ $image.RelPermalink }}" alt="{{ .Text }}" loading="lazy" decoding="async">
-    {{- else -}}
-    {{- $w := $image.Width -}}
-    {{- $h := $image.Height -}}
-    {{- if strings.Contains $name "_2x" -}}
-    {{- $w = div $w 2 -}}
-    {{- $h = div $h 2 -}}
-    {{- end -}}
-
-    {{- $fbw := $fallbackWidth -}}
-    {{- if lt $image.Width $fbw }}{{ $fbw = $image.Width }}{{ end -}}
-    {{- $fallback := $image.Resize (printf "%dx jpg %s" $fbw $filter) -}}
-
-    {{- $set := slice -}}
-    {{- if lt $image.Width (index $sizes 0) -}}
-    {{- with $image.Resize (printf "%dx webp %s" $image.Width $filter) -}}
-    {{- $set = $set | append (printf "%s %dw" .RelPermalink .Width) -}}
-    {{- end -}}
-    {{- end -}}
-    {{- range $size := $sizes -}}
-    {{- if ge $image.Width $size -}}
-    {{- with $image.Resize (printf "%dx webp %s" $size $filter) -}}
-    {{- $set = $set | append (printf "%s %dw" .RelPermalink .Width) -}}
-    {{- end -}}
-    {{- end -}}
-    {{- end -}}
-
-    <img
-            src="{{ $fallback.RelPermalink }}"
-            srcset="{{ delimit $set ", " }}"
-    sizes="(min-width: 800px) 50vw, 100vw"
-    alt="{{ .Text }}"
-    width="{{ $w }}" height="{{ $h }}"
-    {{ if $eager }}loading="eager" decoding="sync"{{ else }}loading="lazy" decoding="async"{{ end }}>
-    {{- end -}}
-    {{- with $caption }}
-    <figcaption>{{ . }}</figcaption>
+    {{ partial "responsive-image.html" (dict "image" $image "alt" .PlainText) }}
+    {{- with .Title }}
+    <figcaption>{{ . | $.Page.RenderString }}</figcaption>
     {{- end }}
 </figure>
+{{- else if strings.HasPrefix .Destination "http" -}}
+<img src="{{ .Destination }}" alt="{{ .PlainText }}" loading="lazy" decoding="async">
+{{- else -}}
+{{- warnf "render-image: %q not found on %s" .Destination .Page.RelPermalink -}}
 {{- end -}}
