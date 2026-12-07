@@ -1,4 +1,4 @@
-baseURL = 'http://jamesandugne.com/'
+baseURL = 'https://jamesandugne.com/'
 locale = 'en'
 title = 'James & Ugne'
 theme = 'blank-magazine'
