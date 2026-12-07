@@ -45,7 +45,7 @@
         }).slice(0, 8);
 
         if (results.length === 0) {
-          searchResults.innerHTML = '<p style="text-align:center;color:#888;padding:32px 0;font-family:var(--font-sans);font-size:0.85rem;">未找到相关文章</p>';
+          searchResults.innerHTML = '<p style="text-align:center;color:#888;padding:32px 0;font-family:var(--font-sans);font-size:0.85rem;">No relevant articles found</p>';
           return;
         }
 
