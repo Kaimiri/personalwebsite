@@ -49,8 +49,8 @@ url = "/about/"
 weight = 6
 
 [[cascade]]
-build:
-  publishResources: false
+  [cascade.build]
+    publishResources = false
 
 [outputs]
   home = ["HTML", "RSS", "JSON"]
