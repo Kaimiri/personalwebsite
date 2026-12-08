@@ -1,10 +1,11 @@
 ---
 title: "{{ replace .Name "-" " " | title }}"
 date: {{ .Date }}
-draft: false
+draft: true
 description: ""
 tags: []
 categories: []
 cover: ""
+coverAlt: ""
 featured: false
 ---

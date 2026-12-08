@@ -3,7 +3,6 @@ date = '2026-09-28T16:37:41+02:00'
 draft = false
 title = 'Second Post'
 cover = "03.jpg"
-folder = "second-post"
 tags = ["wife","beautiful", "love"]
 categories = ["our life"]
 +++

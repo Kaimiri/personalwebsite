@@ -35,7 +35,7 @@
     <a href="{{ .Permalink }}" class="featured-card feature-cover">
       {{ with $cover }}
       <div class="featured-cover">
-        {{ partial "responsive-image.html" (dict "image" . "alt" $post.Title "eager" true "sizes" "100vw") }}
+        {{ partial "responsive-image.html" (dict "image" . "alt" "" "eager" true "sizes" "100vw") }}
       </div>
       {{ end }}
       <div class="featured-info">
@@ -72,7 +72,7 @@
       <a href="{{ .Permalink }}" class="post-list-item">
         {{ with partial "get-cover.html" . }}
         <div class="post-list-cover">
-          {{ partial "responsive-image.html" (dict "image" . "alt" $post.Title "sizes" "(min-width: 800px) 20vw, 100vw") }}
+          {{ partial "responsive-image.html" (dict "image" . "alt" "" "sizes" "(min-width: 800px) 20vw, 100vw") }}
         </div>
         {{ end }}
         <div class="post-list-content">
@@ -121,11 +121,11 @@
         {{ $thumb := partial "get-cover.html" . }}
         {{ if not $thumb }}{{ with .Resources.ByType "image" }}{{ $thumb = index (sort . "Name" "asc") 0 }}{{ end }}{{ end }}
         {{ with $thumb }}
-        {{ partial "responsive-image.html" (dict "image" . "alt" $album.Title "sizes" "(min-width: 800px) 25vw, 50vw") }}
+        {{ partial "responsive-image.html" (dict "image" . "alt" "" "sizes" "(min-width: 800px) 25vw, 50vw") }}
         {{ else with $album.Params.cover }}
-        <img src="{{ . }}" alt="{{ $album.Title }}" loading="lazy">
+        <img src="{{ . }}" alt="" loading="lazy">
         {{ else with $photos }}
-        <img src="{{ index . 0 }}" alt="{{ $album.Title }}" loading="lazy">
+        <img src="{{ index . 0 }}" alt="" loading="lazy">
         {{ end }}
         <div class="home-gallery-overlay">
           <h3>{{ .Title }}</h3>

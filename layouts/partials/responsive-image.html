@@ -1,36 +1,47 @@
+{{- /*
+Usage: partial "responsive-image.html" (dict "image" $img "alt" "" "eager" true "sizes" "100vw" "widths" (slice 400 800) "q" 75)
+Only "image" is required. alt="" marks a decorative image: use it when the image sits inside a link that has its own text.
+Set `avif = true` under [params] in hugo.toml (needs Hugo 0.163.1+) to add AVIF sources ahead of WebP.
+*/ -}}
 {{- $alt := .alt | default "" -}}
 {{- $sizes := .sizes | default "(min-width: 800px) 50vw, 100vw" -}}
 {{- $eager := .eager | default false -}}
-{{- $widths := slice 420 789 1019 1430 2048 -}}
+{{- $widths := .widths | default (slice 480 800 1200 1600) -}}
+{{- $q := .q | default 75 -}}
+{{- $useAvif := site.Params.avif | default false -}}
 
 {{- with .image -}}
-  {{- $img := . -}}
-  {{- if in (slice "image/gif" "image/svg+xml") $img.MediaType.Type -}}
-    <img src="{{ $img.RelPermalink }}" alt="{{ $alt }}" loading="lazy" decoding="async">
-  {{- else -}}
-    {{- $fbWidth := 789 -}}
-    {{- if lt $img.Width $fbWidth }}{{ $fbWidth = $img.Width }}{{ end -}}
-    {{- $fallback := $img.Resize (printf "%dx jpg q80" $fbWidth) -}}
+{{- $img := . -}}
+{{- if in (slice "image/gif" "image/svg+xml") $img.MediaType.Type -}}
+<img src="{{ $img.RelPermalink }}" alt="{{ $alt }}" loading="lazy" decoding="async">
+{{- else -}}
+{{- $ws := slice -}}
+{{- range $widths }}{{ if le . $img.Width }}{{ $ws = $ws | append . }}{{ end }}{{ end -}}
+{{- if not $ws }}{{ $ws = slice $img.Width }}{{ end -}}
 
-    {{- $set := slice -}}
-    {{- range $widths -}}
-        {{- if le . $img.Width -}}
-            {{- with $img.Resize (printf "%dx webp q80" .) -}}
-                {{- $set = $set | append (printf "%s %dw" .RelPermalink .Width) -}}
-            {{- end -}}
-        {{- end -}}
-    {{- end -}}
-    {{- if not $set -}}
-        {{- with $img.Resize (printf "%dx webp q80" $img.Width) -}}
-            {{- $set = $set | append (printf "%s %dw" .RelPermalink .Width) -}}
-        {{- end -}}
-    {{- end -}}
+{{- $webp := slice -}}
+{{- $avif := slice -}}
+{{- range $ws -}}
+{{- $w := . -}}
+{{- with $img.Resize (printf "%dx webp q%d" $w $q) -}}
+{{- $webp = $webp | append (printf "%s %dw" .RelPermalink .Width) -}}
+{{- end -}}
+{{- if $useAvif -}}
+{{- with $img.Resize (printf "%dx avif q60" $w) -}}
+{{- $avif = $avif | append (printf "%s %dw" .RelPermalink .Width) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
 
-      <img src="{{ $fallback.RelPermalink }}"
-        srcset="{{ delimit $set ", " }}"
-        sizes="{{ $sizes }}"
-        alt="{{ $alt }}"
-        width="{{ $img.Width }}" height="{{ $img.Height }}"
-        {{ if $eager }}loading="eager" fetchpriority="high" decoding="sync"{{ else }}loading="lazy" decoding="async"{{ end }}>
-    {{- end -}}
+{{- $fbW := 800 -}}{{- if lt $img.Width $fbW }}{{ $fbW = $img.Width }}{{ end -}}
+{{- $fb := $img.Resize (printf "%dx jpg q75" $fbW) -}}
+
+<picture>
+    {{- with $avif }}
+    <source type="image/avif" srcset="{{ delimit . ", " }}" sizes="{{ $sizes }}">
+    {{- end }}
+    <source type="image/webp" srcset="{{ delimit $webp ", " }}" sizes="{{ $sizes }}">
+    <img src="{{ $fb.RelPermalink }}" alt="{{ $alt }}" width="{{ $img.Width }}" height="{{ $img.Height }}" {{ if $eager }}loading="eager" fetchpriority="high"{{ else }}loading="lazy" decoding="async"{{ end }}>
+</picture>
+{{- end -}}
 {{- end -}}

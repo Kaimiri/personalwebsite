@@ -30,7 +30,7 @@
   {{ with partial "get-cover.html" . }}
   <div class="single-cover">
     <div class="container">
-      {{ partial "responsive-image.html" (dict "image" . "alt" $.Title "eager" true "sizes" "100vw") }}
+      {{ partial "responsive-image.html" (dict "image" . "alt" ($.Params.coverAlt | default "") "eager" true "sizes" "100vw") }}
     </div>
   </div>
   {{ end }}
@@ -98,7 +98,7 @@
         {{ $rel := . }}
         <a href="{{ .Permalink }}" class="related-card">
           {{ with partial "get-cover.html" . }}
-          <div class="related-cover">{{ partial "responsive-image.html" (dict "image" . "alt" $rel.Title "sizes" "(min-width: 800px) 25vw, 50vw") }}</div>
+          <div class="related-cover">{{ partial "responsive-image.html" (dict "image" . "alt" "" "sizes" "(min-width: 800px) 25vw, 50vw") }}</div>
           {{ end }}
           <div class="related-info">
             {{ with .Params.categories }}<span class="related-cat">{{ range first 1 . }}{{ . | upper }}{{ end }}</span>{{ end }}

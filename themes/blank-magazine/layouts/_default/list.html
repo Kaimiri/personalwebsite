@@ -19,7 +19,7 @@
       <a href="{{ .Permalink }}" class="post-list-item">
         {{ with partial "get-cover.html" . }}
         <div class="post-list-cover">
-          {{ partial "responsive-image.html" (dict "image" . "alt" $post.Title "sizes" "(min-width: 800px) 20vw, 100vw") }}
+          {{ partial "responsive-image.html" (dict "image" . "alt" "" "sizes" "(min-width: 800px) 20vw, 100vw") }}
         </div>
         {{ end }}
         <div class="post-list-content">
