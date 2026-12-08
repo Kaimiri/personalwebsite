@@ -27,10 +27,10 @@
   </header>
 
   <!-- Cover Image -->
-  {{ if .Params.cover }}
+  {{ with partial "get-cover.html" . }}
   <div class="single-cover">
     <div class="container">
-      <img src="/../../posts/{{ .Params.folder }}/{{ .Params.cover }}" alt="{{ .Title }}">
+      {{ partial "responsive-image.html" (dict "image" . "alt" $.Title "eager" true "sizes" "100vw") }}
     </div>
   </div>
   {{ end }}
@@ -95,9 +95,10 @@
       <h3 class="related-title">Related posts</h3>
       <div class="related-grid">
         {{ range $related }}
+        {{ $rel := . }}
         <a href="{{ .Permalink }}" class="related-card">
-          {{ if .Params.cover }}
-          <div class="related-cover"><img src="../../posts/{{ .Params.folder }}/{{ .Params.cover }}" alt="{{ .Title }}" loading="lazy"></div>
+          {{ with partial "get-cover.html" . }}
+          <div class="related-cover">{{ partial "responsive-image.html" (dict "image" . "alt" $rel.Title "sizes" "(min-width: 800px) 25vw, 50vw") }}</div>
           {{ end }}
           <div class="related-info">
             {{ with .Params.categories }}<span class="related-cat">{{ range first 1 . }}{{ . | upper }}{{ end }}</span>{{ end }}
@@ -110,7 +111,7 @@
     {{ end }}
 
     <!-- Comments
-    <!--<div class="comments-section">
+<div class="comments-section">
       <h3 class="comments-title">Comments</h3>
       <p class="comments-hint">评论功能即将上线</p>
     </div>-->

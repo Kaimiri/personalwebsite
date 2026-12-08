@@ -1,6 +1,10 @@
 {{- $pages := where .Site.RegularPages "Section" "in" (slice "posts" "gallery") -}}
 {{- $index := slice -}}
 {{- range $pages -}}
+{{- $cover := "" -}}
+{{- with partial "get-cover.html" . -}}
+{{- with .Resize "400x webp q80" -}}{{- $cover = .RelPermalink -}}{{- end -}}
+{{- end -}}
   {{- $item := dict
     "title" .Title
     "permalink" .Permalink
@@ -10,7 +14,7 @@
     "content" (.Plain | truncate 2000)
     "tags" (.Params.tags | default slice)
     "categories" (.Params.categories | default slice)
-    "cover" (.Params.cover | default "")
+    "cover" $cover
   -}}
   {{- $index = $index | append $item -}}
 {{- end -}}

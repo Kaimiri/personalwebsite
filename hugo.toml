@@ -51,6 +51,9 @@ weight = 6
 [[cascade]]
   [cascade.build]
     publishResources = false
+  [cascade.target]
+    path = '/posts/**'
+    kind = 'page'
 
 [outputs]
   home = ["HTML", "RSS", "JSON"]

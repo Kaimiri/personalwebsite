@@ -1,8 +1,20 @@
+{{- /* Returns a post's cover as an image resource: a remote URL in `cover:` (downloaded at build time), a bundle file named in `cover:`, or any bundle file with "cover" in its name. */ -}}
 {{- $cover := "" -}}
 {{- with .Params.cover -}}
-    {{- $cover = $.Resources.Get . -}}
+{{- $ref := . -}}
+{{- if strings.HasPrefix $ref "http" -}}
+{{- with try (resources.GetRemote $ref) -}}
+{{- with .Err -}}
+{{- warnf "get-cover: could not download %s: %s" $ref . -}}
+{{- else with .Value -}}
+{{- $cover = . -}}
+{{- end -}}
+{{- end -}}
+{{- else -}}
+{{- $cover = $.Resources.Get $ref -}}
+{{- end -}}
 {{- end -}}
 {{- if not $cover -}}
-    {{- $cover = .Resources.GetMatch "*cover*" -}}
+{{- $cover = .Resources.GetMatch "*cover*" -}}
 {{- end -}}
 {{- return $cover -}}

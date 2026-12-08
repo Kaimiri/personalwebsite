@@ -15,10 +15,11 @@
     {{ $paginator := .Paginate (where .Pages "Section" "posts") }}
     <div class="post-list">
       {{ range $paginator.Pages }}
+      {{ $post := . }}
       <a href="{{ .Permalink }}" class="post-list-item">
-        {{ if .Params.cover }}
+        {{ with partial "get-cover.html" . }}
         <div class="post-list-cover">
-          <img src="/../posts/{{ .Params.folder }}/{{ .Params.cover }}" alt="{{ .Title }}" loading="lazy">
+          {{ partial "responsive-image.html" (dict "image" . "alt" $post.Title "sizes" "(min-width: 800px) 20vw, 100vw") }}
         </div>
         {{ end }}
         <div class="post-list-content">

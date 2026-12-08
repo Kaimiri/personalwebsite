@@ -17,14 +17,11 @@
     {{ $paginator := .Paginate .Pages }}
     <div class="post-list">
       {{ range $paginator.Pages }}
+      {{ $post := . }}
       <a href="{{ .Permalink }}" class="post-list-item">
-        {{ if .Params.cover }}
+        {{ with partial "get-cover.html" . }}
         <div class="post-list-cover">
-          {{ with .Resources.GetMatch "cover*" }}
-          {{ with .Resize "800x webp" }}
-          <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ .Title }}" loading="lazy">
-          {{ end }}
-          {{ end }}
+          {{ partial "responsive-image.html" (dict "image" . "alt" $post.Title "sizes" "(min-width: 800px) 20vw, 100vw") }}
         </div>
         {{ end }}
         <div class="post-list-content">
