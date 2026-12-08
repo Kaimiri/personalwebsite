@@ -14,6 +14,7 @@ authorBio = "We write to reveal the love of God."
 authorAvatar = "mountain_top_james_and_ugne_cropped.jpeg"
 email = "bonjour@jamesandugne.com"
 instagram = "https://instagram.com/jamesandugne"
+avif = true #Uses avif for images now, which should be lighter for user.
 
 [pagination]
   pagerSize = 9
